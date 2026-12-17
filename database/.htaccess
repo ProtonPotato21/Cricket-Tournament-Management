@@ -1,0 +1,9 @@
+# Block all direct web access to backend-only directories.
+# The PHP built-in server is also guarded by router.php.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
