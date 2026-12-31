@@ -136,6 +136,10 @@ require __DIR__ . '/../includes/header.php';
         </p>
     </div>
     <div class="page-actions">
+        <a class="btn btn-secondary" href="<?= e(url('groups/index.php?tournament_id=' . (int)$tournament['tournament_id'])) ?>"><?= icon('layers', 16) ?> Groups</a>
+        <a class="btn btn-secondary" href="<?= e(url('standings/index.php?tournament_id=' . (int)$tournament['tournament_id'])) ?>"><?= icon('bar-chart', 16) ?> Points table</a>
+        <a class="btn btn-secondary" href="<?= e(url('stats/index.php?tournament_id=' . (int)$tournament['tournament_id'])) ?>"><?= icon('award', 16) ?> Stats</a>
+        <a class="btn btn-secondary" href="<?= e(url('knockout/index.php?tournament_id=' . (int)$tournament['tournament_id'])) ?>"><?= icon('git-branch', 16) ?> Knockout</a>
         <a class="btn btn-secondary" href="<?= e(url('tournaments/edit.php?id=' . (int)$tournament['tournament_id'])) ?>">
             <?= icon('edit', 17) ?> Edit
         </a>
@@ -362,6 +366,7 @@ require __DIR__ . '/../includes/header.php';
                         <th scope="col">Scheduled</th>
                         <th scope="col">Status</th>
                         <th scope="col">Result</th>
+                        <th scope="col" class="align-right">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -397,6 +402,13 @@ require __DIR__ . '/../includes/header.php';
                                     <?= e($match['result_type']) ?>
                                 <?php else: ?>
                                     <span class="muted">—</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="align-right">
+                                <?php if ($side1 !== 'To be decided' && $side2 !== 'To be decided'): ?>
+                                    <a class="btn btn-sm btn-secondary" href="<?= e(url('matches/score.php?id=' . $mid)) ?>"><?= icon('target', 14) ?> Score</a>
+                                <?php else: ?>
+                                    <a class="btn btn-sm btn-ghost" href="<?= e(url('knockout/index.php?tournament_id=' . (int)$tournament['tournament_id'])) ?>">Bracket</a>
                                 <?php endif; ?>
                             </td>
                         </tr>

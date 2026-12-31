@@ -81,6 +81,13 @@
         });
     });
 
+    /* ---------------- Print report trigger ---------------- */
+    document.querySelectorAll('[data-print-report]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            window.print();
+        });
+    });
+
     /* ---------------- Disable submit buttons after submit ---------------- */
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function (event) {

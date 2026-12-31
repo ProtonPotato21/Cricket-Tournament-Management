@@ -3,7 +3,7 @@
 **CSE370 — Database Systems Lab project**
 A complete, working cricket tournament management web application built with **PHP 8 + PDO + raw SQL + MySQL/MariaDB**, with a hand-written responsive HTML/CSS/vanilla-JS interface.
 
-The project implements the full 18-table relational database (all 17 tables from the official updated relational schema plus `app_user` for authentication), the complete UI for **Features 0–3**, and populated sample data for every table (including the tables belonging to Features 4–9, which are intentionally database-only).
+The project implements the full 18-table relational database (all 17 tables from the official updated relational schema plus `app_user` for authentication) and complete UI for **all nine proposed features (Features 0–9)**, with populated sample data for every table.
 
 ---
 
@@ -15,7 +15,12 @@ The project implements the full 18-table relational database (all 17 tables from
 | **Feature 1 — Tournament Management** | Complete | List + search, create, view details, edit and (ADMIN) delete tournaments with validation of all official `TOURNAMENT` attributes; deletion is blocked while dependent records exist. |
 | **Feature 2 — Team Management & Tournament Registration** | Complete | Team CRUD (ADMIN deletes) plus separate `TEAM_ENTRY` tournament registration with manager name and timestamp. A team may enter many tournaments but only once per tournament (`UNIQUE(tournament_id, team_id)`). Registrations grouped per tournament with filter; ADMIN can withdraw a registration. |
 | **Feature 3 — Player Management & Squad Management** | Complete | Player CRUD (ADMIN deletes), then assign players to a team entry's squad via `SQUAD_MEMBER` with unique jersey number (1–999) per squad, one-captain-per-squad enforced with a safe transaction, remove players, multi-entry player support and squad display. |
-| **Features 4–9 — matches, groups, stages, results, scorecards** | Database only (as scoped) | All tables, constraints and seed rows exist and are valid. Tournament details show groups, stages and fixtures read-only. No management UI is provided. |
+| **Feature 4 — Group, Stage, Venue & Fixture Management** | Complete | Create/update/delete groups and assign teams (one group per entry per tournament), create/update/delete stages (`groups/index.php`); venue CRUD (`venues/index.php`, delete blocked while fixtures reference it); schedule/edit/delete fixtures with stage, group, venue, date/time, status and both sides in one transaction (`matches/`). |
+| **Feature 5 — Match Scoring & Results** | Complete | Score both innings with extras (wides, no-balls, byes, leg-byes, penalties), batting and bowling cards, squad-lineup import, auto-determined winner (by runs/wickets/tie) or manual result (WIN/TIE/NO_RESULT/ABANDONED, DLS, walkover…) (`matches/score.php`). ADMIN can clear a result to reopen the match. |
+| **Feature 6 — Points Table & Rankings** | Complete | Automatic standings per group (or overall) after every completed match: played, won, lost, tied, no-result, points per tournament rules, runs for/against and ICC Net Run Rate with the all-out full-quota rule (`standings/index.php`, `includes/analytics.php`). |
+| **Feature 7 — Player Statistics** | Complete | Live SQL aggregates: matches, innings, runs, balls, highest score, 4s/6s, batting average & strike rate; overs, runs conceded, wickets, bowling average & economy; top-scorer/top-wicket/best-SR/best-economy cards and leaderboards, filterable by tournament, team, role and name (`stats/index.php`). |
+| **Feature 8 — Knockout Stage** | Complete | Live qualifiers from group standings (`qualifying_places`), group-rank and match-winner progression rules (`knockout_source`), one-click auto-sync of bracket slots from standings and completed winners, manual side assignment, scorecard links, and champion/runner-up declared from the completed Final (`knockout/index.php`). |
+| **Feature 9 — Match History & Reports** | Complete | Search/filter history by tournament, team, player, venue, status and date range over multi-table JOINs; tabs for match history, team performance, player statistics and tournament summaries (with champion/runner-up); KPI totals; CSV export per tab and print-friendly reports (`reports/`). |
 | **Dashboard** | Complete | Live SQL statistics, recent tournaments and recent registrations. |
 | **Security** | Complete | Prepared statements, CSRF tokens on every POST form, server-side validation, output escaping, role checks on every page/action, backend directory protection. |
 
@@ -116,7 +121,10 @@ DB_PORT=3307 /opt/lampp/bin/php scripts/create_admin.php newadmin@example.com "S
    - **Make captain** on another player → previous captain is automatically released in one transaction, so the squad always has exactly one captain;
    - remove a player (removing the captain warns that the squad now has no captain);
    - the same player can be added to a different team entry (multi-entry support).
-6. **Roles & Logout** — log out (POST + CSRF) and sign in as `organizer@cricket.local`: the list pages no longer show Delete/Remove actions; an organizer can still create a tournament, but posting a delete endpoint redirects to the dashboard with *"Only administrators can perform this action."* Logout returns to the login page with a signed-out confirmation.
+6. **Groups, venues & fixtures (Feature 4)** — *Groups & Stages*: create Group C for the Winter T20 Cup, try assigning a team that is already in Group A (rejected — one group per team), rename a stage inline. *Venues*: add a ground. *Matches → Schedule fixture*: pick a stage, venue, date/time and two registered teams.
+7. **Scoring, standings & stats (Features 5–7)** — Open **Score** on a fixture: save both innings (extras, all-out for NRR), add batting/bowling entries, then **Auto-determine & finalize**. The *Points Table* updates immediately (points, NRR, qualifying “Q” badges) and *Player Statistics* leaderboards gain the new runs/wickets.
+8. **Knockout & reports (Features 8–9)** — *Knockout Stage → Auto-sync bracket* fills semifinal slots from group ranks; score both semifinals, sync again so the Final receives the winners, score the Final and see the champion/runner-up banner. *History & Reports*: filter by team/player/venue/date, switch tabs, export CSV or print.
+9. **Roles & Logout** — log out (POST + CSRF) and sign in as `organizer@cricket.local`: the list pages no longer show Delete/Remove actions; an organizer can still create a tournament, but posting a delete endpoint redirects to the dashboard with *"Only administrators can perform this action."* Logout returns to the login page with a signed-out confirmation.
 
 ---
 
@@ -229,6 +237,7 @@ Cricket Management System/
 │   ├── csrf.php               # csrf_token, csrf_field, csrf_verify
 │   ├── helpers.php            # url(), e(), flash(), format_date/datetime, age, initials, redirect
 │   ├── validation.php         # Server-side validators for all entities + option lists
+│   ├── analytics.php          # SQL aggregates: innings summaries, points/NRR, player & team stats, champion
 │   ├── icons.php              # Inline SVG icon helper
 │   ├── header.php             # <head>, top bar, flash messages
 │   ├── sidebar.php            # Navigation
@@ -258,6 +267,19 @@ Cricket Management System/
 │   ├── delete.php             # ADMIN POST delete with dependency checks
 │   ├── squad.php              # Squad management incl. transactional captain changes
 │   └── _form.php
+├── groups/index.php           # Feature 4: groups, memberships, stages (create/update/delete)
+├── venues/index.php           # Feature 4: venue directory CRUD
+├── matches/                   # Features 4–5
+│   ├── index.php              # Fixtures list + filters (tournament/venue/status)
+│   ├── create.php / edit.php  # Fixture + match_side forms (shared _form.php)
+│   ├── delete.php             # ADMIN POST delete (blocked when a knockout source depends on it)
+│   └── score.php              # Innings, extras, batting/bowling cards, lineup import, result finalization
+├── standings/index.php        # Feature 6: points table + NRR (computed in includes/analytics.php)
+├── stats/index.php            # Feature 7: player statistics & leaderboards
+├── knockout/index.php         # Feature 8: qualifiers, progression rules, auto-sync bracket, champion
+├── reports/                   # Feature 9
+│   ├── index.php              # Filterable history + team/player/tournament reports, print
+│   └── export.php             # CSV export (formula-injection safe)
 ├── assets/
 │   ├── css/style.css          # Complete responsive stylesheet
 │   └── js/script.js           # Sidebar drawer, alert dismiss/auto-hide, confirm dialogs, password toggle
@@ -351,9 +373,9 @@ Afterwards restore clean demo data:
 
 ## 12. Limitations and notes
 
-- **Features 4–9 have no UI by requirement.** Groups, group membership, stages, venues, matches, sides, knockout sources, results, lineups, innings and scorecards exist in the schema with full constraints and consistent seed data; the tournament detail page presents groups/stages/fixtures read-only, and the dashboard counts fixtures. They cannot be created or edited from the interface.
+- **One group per team:** a team entry can belong to at most one group in the same tournament (enforced in `groups/index.php`); remove it from its group before assigning it elsewhere.
+- **Scoring conventions:** innings 1 is treated as the side batting first for the auto-determined “won by runs / by wickets” note; the all-out checkbox makes NRR count the full ball quota for that innings. NRR only accumulates innings that have a recorded scorecard.
 - **No self-service account management:** there is no signup, password reset or in-app change-password page; use `scripts/create_admin.php`.
 - **Demo credentials must be changed** before any real deployment.
 - **Admin-only deletion** is intentional (role specification). Organizers get a clear error if they navigate to a delete endpoint directly.
-- **Cricket rules scope:** `default_ball_limit` and points are stored per tournament and validated; full match/points-table computation belongs to the unimplemented later features.
 - **XAMPP configuration:** the tested environment was PHP 8.2.12 and MariaDB 10.4.32 (started on a custom port 3307 for the sandbox). Stock XAMPP on ports 80/3306 works with the defaults and requires no changes.

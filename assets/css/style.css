@@ -686,6 +686,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .checkbox-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .checkbox-text strong { font-weight: 650; color: var(--ink); }
 .checkbox-text small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.checkbox-inline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.checkbox-inline input { width: 16px; height: 16px; accent-color: var(--brand); }
 
 /* =====================================================================
    Cards, dashboard hero, statistics
@@ -905,6 +907,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 .data-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13.5px; }
+.standings-table { min-width: 860px; }
 .data-table th {
     padding: 13px 18px;
     border-bottom: 1px solid var(--line);
@@ -1370,4 +1373,351 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================================
+   Features 4–9 — Groups, Fixtures, Scoring, Standings, Stats,
+   Knockout Bracket, Reports & Print styles
+   ===================================================================== */
+
+.split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+    gap: 20px;
+    align-items: start;
+}
+.stack-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.toolbar-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-form-wrap { flex-wrap: wrap; }
+.filter-form-wrap input[type="search"] {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    min-width: 170px;
+}
+
+.group-card-list { display: flex; flex-direction: column; gap: 16px; }
+.group-box {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.group-box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.group-box-head > div:first-child { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.small-inline { font-size: 12px; }
+
+.inline-edit-row,
+.inline-assign-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.inline-edit-row input[type="text"],
+.inline-edit-row input[type="number"],
+.inline-assign-form select {
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    font-size: 13px;
+}
+.inline-edit-row input[type="text"] { flex: 1; min-width: 130px; }
+.inline-assign-form select { flex: 1; min-width: 180px; }
+.num-sm { width: 88px; }
+.num-xs { width: 68px; }
+.stage-num.sm { width: 26px; height: 26px; font-size: 12px; }
+
+.member-chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.member-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+.chip-remove {
+    border: 0;
+    background: transparent;
+    color: var(--danger);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+.chip-remove:hover { opacity: 0.7; }
+
+.form-actions-inline { display: flex; gap: 10px; align-items: center; }
+.form-actions-left { display: flex; gap: 10px; margin-top: 14px; }
+.pill-amber { background: #fff4d6; color: #92610a; border: 1px solid #f6dfa8; }
+.card-head-pad { padding: 20px 22px 0; }
+.score-inline { color: var(--brand-dark); font-weight: 600; margin-top: 2px; }
+.stat-value-sm { font-size: 22px; }
+
+/* Scoreboard Banner (Feature 5) */
+.scoreboard-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.8fr);
+    gap: 20px;
+    padding: 24px;
+    border-radius: 20px;
+    color: #fff;
+    background:
+        radial-gradient(60% 80% at 100% 0%, rgba(243, 193, 95, 0.22) 0%, transparent 60%),
+        linear-gradient(145deg, #08251d 0%, #0d4b3a 100%);
+    box-shadow: var(--shadow-pop);
+    margin-bottom: 20px;
+}
+.scoreboard-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.score-tile {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.score-tile.is-winner {
+    background: rgba(243, 193, 95, 0.16);
+    border-color: rgba(246, 205, 125, 0.55);
+}
+.score-innings-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #f6cd7d; font-weight: 700; display: block; margin-bottom: 4px; }
+.score-team-name { display: block; font-size: 16px; margin-bottom: 6px; color: #fff; }
+.score-digits { font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score-digits span { font-size: 20px; color: #b7d7cc; font-weight: 600; }
+.score-meta { font-size: 12.5px; color: #c4dfd6; margin-top: 6px; }
+.scoreboard-status { display: flex; flex-direction: column; justify-content: center; gap: 12px; align-items: flex-start; }
+.scoreboard-verdict { margin: 0; font-size: 14px; line-height: 1.45; color: #e8f5f0; }
+
+.scoring-card { display: flex; flex-direction: column; gap: 18px; margin-bottom: 20px; }
+.sub-form { display: flex; flex-direction: column; gap: 12px; }
+.extras-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.field-checkbox-end { display: flex; align-items: flex-end; padding-bottom: 6px; }
+.field-btn-end { display: flex; align-items: flex-end; }
+.scorecard-section { border-top: 1px solid var(--line-soft); padding-top: 14px; }
+.scorecard-section h4 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.compact-table th, .compact-table td { padding: 8px 10px; font-size: 13px; }
+.inline-score-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px dashed var(--line);
+}
+.inline-score-form select,
+.inline-score-form input {
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 13px;
+}
+.inline-score-form select:first-of-type { min-width: 190px; flex: 1; }
+.inline-score-form input[type="number"] { width: 72px; }
+
+.auto-result-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #eef8f4;
+    border: 1px solid #c3e4d8;
+    margin-bottom: 14px;
+    color: #0b4a3a;
+}
+
+/* Standings / NRR (Feature 6) */
+.points-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rank-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: #eef4f1;
+    color: var(--ink-2);
+    font-weight: 750;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+}
+.rank-pill.is-q { background: var(--brand); color: #fff; }
+.row-qualified { background: #f4fbf8; }
+.q-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #d1f4e5;
+    color: #075943;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+.nrr-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+.nrr-pos { background: #e3f7ee; color: #0a6349; }
+.nrr-neg { background: #fef0ee; color: #b42318; }
+.nrr-flat { background: #eef2f0; color: #52675f; }
+.pts-total { font-size: 16px; font-weight: 800; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+
+/* Champion Banner & Knockout Bracket (Feature 8) */
+.champion-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff8e1 0%, #ffefc2 100%);
+    border: 1px solid #f0d07a;
+    color: #5c3c05;
+    margin-bottom: 20px;
+}
+.champion-banner-lg { padding: 24px 28px; }
+.champion-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: #f5b72e;
+    color: #fff;
+    flex: none;
+    box-shadow: 0 10px 20px -10px rgba(180, 120, 0, 0.6);
+}
+.champion-kicker { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #9a6507; }
+.champion-banner h3 { margin: 2px 0 4px; font-size: 24px; font-weight: 850; color: #3c2602; }
+.champion-banner p { margin: 0; font-size: 13.5px; color: #6e4909; }
+
+.qualifier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.qualifier-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--surface-soft); }
+.qualifier-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.qualifier-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.qualifier-list li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.qualifier-list li .muted { margin-left: auto; font-size: 12px; }
+
+.bracket-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+.bracket-col { display: flex; flex-direction: column; gap: 14px; }
+.bracket-col-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.bracket-col-head h3 { margin: 0; font-size: 17px; }
+.bracket-empty { padding: 20px; border: 1px dashed var(--line); border-radius: 14px; text-align: center; }
+
+.bracket-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.bracket-card.is-completed { border-color: #b7ded0; }
+.bracket-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.bracket-side {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line-soft);
+}
+.bracket-side.is-winner { background: #e8f8f1; border-color: #8fd2ba; }
+.bracket-src { display: block; font-size: 11px; color: var(--muted); }
+.bracket-score { font-weight: 700; font-size: 12.5px; color: var(--brand-dark); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bracket-note { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--brand-dark); }
+.bracket-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+
+.bracket-config summary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--brand-dark); padding: 4px 0; }
+.bracket-config-body { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.config-slot { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.mini-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mini-form select, .mini-form input {
+    flex: 1;
+    min-width: 110px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 12px;
+}
+
+/* Reports & Tabs (Feature 9) */
+.filter-panel { margin-bottom: 18px; }
+.report-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
+.report-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-weight: 650;
+    font-size: 13px;
+    text-decoration: none;
+}
+.report-tab:hover { border-color: var(--brand); color: var(--brand-dark); }
+.report-tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+@media (max-width: 1024px) {
+    .split-grid { grid-template-columns: 1fr; }
+    .scoreboard-banner { grid-template-columns: 1fr; }
+    .extras-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+    .scoreboard-teams { grid-template-columns: 1fr; }
+    .extras-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media print {
+    .sidebar, .topbar, .app-footer, .no-print, .flash-stack, .skip-link { display: none !important; }
+    .main-panel { margin-left: 0 !important; width: 100% !important; }
+    .page-content { padding: 0 !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
 }
